@@ -364,7 +364,7 @@ function render() {
   document.getElementById('kTop').textContent = cities.length ? cities[0][0] : '—';
   document.getElementById('kTopSub').textContent = cities.length ? fmtN(cities[0][1]) + ' לקוחות · ' + Math.round(cities[0][1] / total * 100) + '%' : '\u00a0';
   const avg = total / days;
-  document.getElementById('kAvg').textContent = avg >= 10 ? Math.round(avg) : avg.toFixed(1);
+  document.getElementById('kAvg').textContent = avg >= 10 ? Math.round(avg) : avg >= 1 ? avg.toFixed(1) : avg > 0 ? avg.toFixed(2) : '0';
   document.getElementById('kAvgSub').textContent = period === 'all' ? 'בימים עם רישומים' : 'ב־' + days + ' ימים';
 
   // cities: top 10 + "אחר"
