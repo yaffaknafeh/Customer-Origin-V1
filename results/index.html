@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0D1F36">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="תוצאות יאפא">
+<title>יאפא כנאפה – תוצאות: מהיכן הלקוחות שלנו</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-lt:#E8C97A;
+  --blue:#071628;--blue2:#0D1F36;--blue3:#102847;
+  --card:rgba(8,20,40,0.82);
+  --ink:#FFFFFF;--ink2:rgba(255,255,255,0.72);--ink3:rgba(255,255,255,0.48);
+  --line:rgba(255,255,255,0.10);--wash:rgba(255,255,255,0.05);
+}
+html,body{width:100%;overflow-x:hidden}
+body{font-family:'Noto Sans Hebrew',sans-serif;background:var(--blue);color:var(--ink);direction:rtl;min-height:100vh;-webkit-font-smoothing:antialiased}
+.islamic-bg{position:relative}
+.islamic-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
+.islamic-bg > *:not(.islamic-canvas){position:relative;z-index:1}
+
+/* top bar */
+.logo-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;position:sticky;top:0;z-index:100;overflow:hidden;min-height:76px;background:var(--blue2);border-bottom:1px solid rgba(201,168,76,0.25)}
+.logo-bar img{height:54px;width:auto;display:block}
+.bar-title{flex:1;min-width:0}
+.bar-title .eyebrow{font-size:11px;letter-spacing:.4px;color:var(--gold);font-weight:700}
+.bar-title h1{font-size:17px;font-weight:800;color:var(--gold-lt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{display:flex;align-items:center;gap:6px;background:transparent;border:1.5px solid var(--gold);color:var(--gold-lt);border-radius:30px;padding:7px 14px;font:700 13px inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.icon-btn svg{width:15px;height:15px}
+.icon-btn.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.page-body{background:var(--blue2);padding:0 14px 60px;overflow:hidden;min-height:calc(100vh - 76px)}
+.wrap{max-width:1040px;margin:0 auto;padding-top:20px}
+
+/* status line */
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:12px;color:var(--ink3);margin-bottom:14px}
+.demo-badge{display:none;background:rgba(201,168,76,0.15);border:1px solid var(--gold);color:var(--gold-lt);border-radius:20px;padding:3px 10px;font-weight:700}
+body.demo .demo-badge{display:inline-block}
+.link-btn{background:none;border:none;color:var(--gold-lt);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
+
+/* filters: one row above everything */
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;margin-bottom:16px}
+.seg{display:flex;background:rgba(8,20,40,0.7);border:1px solid rgba(201,168,76,0.3);border-radius:12px;padding:3px;overflow-x:auto;max-width:100%}
+.seg button{background:none;border:none;color:var(--ink2);font-family:inherit;font-size:13px;font-weight:600;padding:7px 13px;border-radius:9px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.seg button.on{background:var(--gold);color:#0B1E35;font-weight:800}
+
+/* content frame keeps shape while refreshing */
+#content{transition:opacity .2s}
+#content.loading{opacity:.45}
+
+/* KPI tiles */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid rgba(201,168,76,0.22);border-radius:16px;padding:16px 16px 14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.kpi .lbl{font-size:12px;color:var(--ink3);font-weight:600;margin-bottom:6px}
+.kpi .val{font-size:30px;font-weight:900;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .val.txt{font-size:21px;line-height:1.35}
+.kpi .sub{font-size:12px;color:var(--ink2);margin-top:4px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+.card{background:var(--card);border:1px solid rgba(201,168,76,0.22);border-radius:16px;padding:18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);min-width:0}
+.card.wide{grid-column:1 / -1}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-head h2{font-size:15px;font-weight:800;color:var(--gold-lt)}
+.card-head .note{font-size:11.5px;color:var(--ink3)}
+
+/* horizontal bars (cities, branches, employees) */
+.hbars{display:flex;flex-direction:column;gap:2px}
+.hrow{display:grid;grid-template-columns:minmax(80px,34%) 1fr 44px;align-items:center;gap:10px;padding:5px 4px;border-radius:8px;cursor:default;outline:none}
+.hrow:hover,.hrow:focus-visible{background:var(--wash)}
+.hrow .name{font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .track{height:16px;position:relative}
+.hrow .bar{position:absolute;top:0;bottom:0;right:0;background:var(--gold);border-radius:4px 0 0 4px;min-width:3px;transition:width .35s ease}
+.hrow:hover .bar,.hrow:focus-visible .bar{background:var(--gold-lt)}
+.hrow .num{font-size:13px;font-weight:700;color:var(--ink);text-align:left;font-variant-numeric:tabular-nums}
+.hrow.other .bar{background:rgba(201,168,76,0.45)}
+
+/* day columns */
+.cols{display:flex;align-items:flex-end;gap:2px;height:150px;padding-top:6px;border-bottom:1px solid var(--line);direction:ltr}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:4px;cursor:default;outline:none;padding:0 1px}
+.col .c{background:var(--gold);border-radius:4px 4px 0 0;min-height:0;transition:height .35s ease}
+.col.zero .c{background:transparent}
+.col:hover .c,.col:focus-visible .c{background:var(--gold-lt)}
+.col-axis{display:flex;justify-content:space-between;direction:ltr;font-size:11px;color:var(--ink3);margin-top:6px}
+
+/* feed */
+.feed{display:flex;flex-direction:column}
+.feed-item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
+.feed-item:last-child{border-bottom:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.feed-item .city{font-weight:700;font-size:14px}
+.feed-item .meta{font-size:12px;color:var(--ink3)}
+.feed-item .time{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* table view */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:right;color:var(--ink3);font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
+.tbl td{padding:6px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.tbl td.n{text-align:left}
+.hidden{display:none !important}
+
+.empty{color:var(--ink3);font-size:13px;padding:18px 0;text-align:center}
+
+/* tooltip */
+.tip{position:fixed;z-index:9999;pointer-events:none;background:#06111F;border:1px solid rgba(201,168,76,0.5);border-radius:10px;padding:9px 12px;min-width:120px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .12s;font-size:12px;color:var(--ink2)}
+.tip.show{opacity:1}
+.tip .tv{font-size:18px;font-weight:900;color:var(--ink);line-height:1.2}
+.tip .tl{font-size:12px;color:var(--ink2);margin-bottom:4px}
+.tip .tr{display:flex;justify-content:space-between;gap:14px;margin-top:2px}
+.tip .tr b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+.footer{text-align:center;font-size:11px;color:rgba(255,255,255,0.25);margin-top:26px}
+
+@media(max-width:820px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .logo-bar img{height:44px}
+  .bar-title h1{font-size:15px}
+  .icon-btn span{display:none}
+  .kpi .val{font-size:26px}
+  .kpi .val.txt{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<div class="logo-bar islamic-bg" id="logoBar">
+  <canvas class="islamic-canvas" id="canvasLogo"></canvas>
+  <img src="https://d25t2285lxl5rf.cloudfront.net/images/shops/44092.png" alt="Yaffa Knafeh" onerror="this.style.display='none'">
+  <div class="bar-title">
+    <div class="eyebrow">תוצאות סקר</div>
+    <h1>מהיכן הלקוחות שלנו</h1>
+  </div>
+  <button type="button" class="icon-btn" id="refreshBtn" onclick="load()" aria-label="רענון">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    <span>רענון</span>
+  </button>
+</div>
+
+<div class="page-body islamic-bg" id="pageBody">
+  <canvas class="islamic-canvas" id="canvasBody"></canvas>
+  <div class="wrap">
+
+    <div class="status">
+      <span class="demo-badge">נתוני דוגמה – לא אמיתיים</span>
+      <span id="updated">טוען נתונים...</span>
+      <button type="button" class="link-btn" id="demoToggle" onclick="toggleDemo()">הצג נתוני דוגמה</button>
+    </div>
+
+    <div class="filters">
+      <div class="seg" id="periodSeg" role="group" aria-label="טווח זמן">
+        <button type="button" data-v="1">היום</button>
+        <button type="button" data-v="7">7 ימים</button>
+        <button type="button" data-v="30" class="on">30 יום</button>
+        <button type="button" data-v="all">הכל</button>
+      </div>
+      <div class="seg" id="branchSeg" role="group" aria-label="סניף">
+        <button type="button" data-v="all" class="on">כל הסניפים</button>
+        <button type="button" data-v="בית אשל">בית אשל</button>
+        <button type="button" data-v="עולי ציון">עולי ציון</button>
+        <button type="button" data-v="דיזינגוף">דיזינגוף</button>
+      </div>
+    </div>
+
+    <div id="content">
+      <div class="kpis">
+        <div class="kpi"><div class="lbl">לקוחות שנרשמו</div><div class="val" id="kTotal">—</div><div class="sub" id="kTotalSub">&nbsp;</div></div>
+        <div class="kpi"><div class="lbl">ערים ויישובים</div><div class="val" id="kCities">—</div><div class="sub">שונים</div></div>
+        <div class="kpi"><div class="lbl">העיר המובילה</div><div class="val txt" id="kTop">—</div><div class="sub" id="kTopSub">&nbsp;</div></div>
+        <div class="kpi"><div class="lbl">ממוצע ליום</div><div class="val" id="kAvg">—</div><div class="sub" id="kAvgSub">&nbsp;</div></div>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>ערים מובילות</h2>
+            <button type="button" class="link-btn" id="cityViewBtn" onclick="toggleCityTable()">הצג כטבלה</button>
+          </div>
+          <div class="hbars" id="cityBars"></div>
+          <table class="tbl hidden" id="cityTable"><thead><tr><th>עיר / ישוב</th><th>בית אשל</th><th>עולי ציון</th><th>דיזינגוף</th><th class="n">סה״כ</th></tr></thead><tbody></tbody></table>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>לפי סניף</h2><span class="note">מספר לקוחות</span></div>
+          <div class="hbars" id="branchBars"></div>
+          <div class="card-head" style="margin-top:22px"><h2>לפי עובד</h2><span class="note">רישומים</span></div>
+          <div class="hbars" id="empBars"></div>
+        </div>
+
+        <div class="card wide">
+          <div class="card-head"><h2>רישומים לפי יום</h2><span class="note" id="daysNote"></span></div>
+          <div class="cols" id="dayCols"></div>
+          <div class="col-axis"><span id="axisFrom"></span><span id="axisTo"></span></div>
+        </div>
+
+        <div class="card wide">
+          <div class="card-head"><h2>רישומים אחרונים</h2><span class="note">10 האחרונים</span></div>
+          <div class="feed" id="feed"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">© 2026 יאפא כנאפה · הנתונים מתעדכנים מהגיליון בכל דקה</div>
+  </div>
+</div>
+
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script>
+/* Same web app the survey posts to; ?action=data returns all rows */
+const DATA_URL = 'https://script.google.com/macros/s/AKfycbwjcDEI_M9OxnMH9tI006GnR-OqkLV5MXrzdx9n3p5vvLAjspdzVEobYli7HdHxd_NV/exec?action=data';
+const BRANCHES = ['בית אשל', 'עולי ציון', 'דיזינגוף'];
+const TZ = 'Asia/Jerusalem';
+
+let liveRows = [], demoRows = null, useDemo = false;
+let period = '30', branch = 'all', showTable = false;
+
+/* ---------- helpers ---------- */
+const dayKeyFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+const timeFmt = new Intl.DateTimeFormat('he-IL', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+const dateFmt = new Intl.DateTimeFormat('he-IL', { timeZone: TZ, day: 'numeric', month: 'numeric' });
+const dayKey = d => dayKeyFmt.format(d);
+const fmtN = n => n.toLocaleString('he-IL');
+
+/* merge spelling variants of the same city */
+const ALIASES = {
+  'תל אביב': ['תא','ת"א','ת״א','תל-אביב','תל אביב יפו','תל אביב-יפו','תל-אביב-יפו','תל אביב - יפו'],
+  'ירושלים': ['י-ם','ים','ירושליים'],
+  'באר שבע': ['ב"ש','ב״ש','באר-שבע'],
+  'פתח תקווה': ['פ"ת','פ״ת','פתח תקוה','פתח-תקווה'],
+  'ראשון לציון': ['ראשל"צ','ראשל״צ','ראשון'],
+  'רמת גן': ['ר"ג','ר״ג','רמת-גן'],
+  'בני ברק': ['ב"ב','ב״ב','בני-ברק'],
+  'חיפה': [], 'יפו': []
+};
+const ALIAS_MAP = {};
+Object.entries(ALIASES).forEach(([k, arr]) => { ALIAS_MAP[k] = k; arr.forEach(a => ALIAS_MAP[a] = k); });
+function normCity(c) {
+  let s = String(c || '').trim().replace(/\s+/g, ' ').replace(/[׳']/g, "'");
+  if (!s || s === '—') return '';
+  return ALIAS_MAP[s] || ALIAS_MAP[s.replace(/["״]/g, '"')] || s;
+}
+
+/* ---------- data ---------- */
+function jsonp(url) {
+  return new Promise((res, rej) => {
+    const cb = 'cb' + Date.now();
+    const s = document.createElement('script');
+    window[cb] = d => { res(d); delete window[cb]; s.remove(); };
+    s.onerror = () => { rej(new Error('jsonp')); s.remove(); };
+    s.src = url + '&callback=' + cb;
+    document.head.appendChild(s);
+  });
+}
+
+async function load() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spin');
+  document.getElementById('content').classList.add('loading');
+  try {
+    let d;
+    try { d = await (await fetch(DATA_URL, { cache: 'no-store' })).json(); }
+    catch (e) { d = await jsonp(DATA_URL); }
+    liveRows = (d.rows || []).map(r => ({ ...r, date: new Date(r.t), cityN: normCity(r.city) })).filter(r => r.cityN);
+    document.getElementById('updated').textContent =
+      'עודכן ' + timeFmt.format(new Date()) + ' · ' + fmtN(liveRows.length) + ' רישומים בגיליון';
+  } catch (e) {
+    document.getElementById('updated').textContent = 'לא הצלחנו לטעון את הנתונים. נסו רענון.';
+  }
+  btn.classList.remove('spin');
+  document.getElementById('content').classList.remove('loading');
+  render();
+}
+
+function makeDemo() {
+  const cities = [['תל אביב',30],['יפו',18],['רמת גן',10],['בת ים',9],['חולון',8],['הרצליה',5],['ירושלים',5],['טייבה',4],['רמלה',4],['לוד',4],['חיפה',3],['נצרת',3],['כפר קאסם',2],['אום אל-פחם',2],['נתניה',2]];
+  const emps = { 'בית אשל': ['מוחמד','נור'], 'עולי ציון': ['יוסף','מאיה'], 'דיזינגוף': ['דניאל','רנא','עומר'] };
+  const bw = [0.42, 0.25, 0.33];
+  const total = cities.reduce((a, c) => a + c[1], 0);
+  const rows = []; const now = Date.now();
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 520; i++) {
+    let x = rnd() * total, city = cities[0][0];
+    for (const [c, w] of cities) { if ((x -= w) < 0) { city = c; break; } }
+    let y = rnd(), b = BRANCHES[0];
+    for (let k = 0; k < 3; k++) { if ((y -= bw[k]) < 0) { b = BRANCHES[k]; break; } }
+    const daysAgo = Math.floor(Math.pow(rnd(), 1.15) * 45);
+    const t = new Date(now - daysAgo * 864e5 - rnd() * 10 * 36e5);
+    const e = emps[b][Math.floor(rnd() * emps[b].length)];
+    rows.push({ t: t.toISOString(), date: t, branch: b, employee: e, city, cityN: city });
+  }
+  return rows.sort((a, b) => b.date - a.date);
+}
+
+function toggleDemo() {
+  useDemo = !useDemo;
+  if (useDemo && !demoRows) demoRows = makeDemo();
+  document.body.classList.toggle('demo', useDemo);
+  document.getElementById('demoToggle').textContent = useDemo ? 'חזרה לנתונים האמיתיים' : 'הצג נתוני דוגמה';
+  render();
+}
+
+/* ---------- filtering ---------- */
+function slice(br = branch) {
+  const rows = useDemo ? demoRows : liveRows;
+  const today = dayKey(new Date());
+  let from = null;
+  if (period !== 'all') {
+    const d = new Date(); d.setDate(d.getDate() - (parseInt(period) - 1));
+    from = dayKey(d);
+  }
+  return rows.filter(r => {
+    const k = dayKey(r.date);
+    if (from && (k < from || k > today)) return false;
+    if (br !== 'all' && r.branch !== br) return false;
+    return true;
+  });
+}
+
+/* ---------- render ---------- */
+function count(rows, f) {
+  const m = new Map();
+  rows.forEach(r => { const k = f(r); if (k) m.set(k, (m.get(k) || 0) + 1); });
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function hbars(host, items, max, tipFn, otherLabel) {
+  host.replaceChildren();
+  if (!items.length) { host.appendChild(el('div', 'empty', 'אין נתונים בטווח שנבחר')); return; }
+  items.forEach(([name, n, extra]) => {
+    const row = el('div', 'hrow' + (name === otherLabel ? ' other' : ''));
+    row.tabIndex = 0;
+    row.appendChild(el('div', 'name', name));
+    const tr = el('div', 'track'); const b = el('div', 'bar');
+    b.style.width = Math.max(2, (n / max) * 100) + '%';
+    tr.appendChild(b); row.appendChild(tr);
+    row.appendChild(el('div', 'num', fmtN(n)));
+    if (tipFn) bindTip(row, () => tipFn(name, n, extra));
+    host.appendChild(row);
+  });
+}
+
+function render() {
+  const rows = slice();
+  const total = rows.length;
+
+  // KPIs
+  const cities = count(rows, r => r.cityN);
+  const days = period === 'all'
+    ? Math.max(1, new Set((useDemo ? demoRows : liveRows).map(r => dayKey(r.date))).size)
+    : parseInt(period);
+  document.getElementById('kTotal').textContent = fmtN(total);
+  document.getElementById('kTotalSub').textContent = branch === 'all' ? 'בכל הסניפים' : 'בסניף ' + branch;
+  document.getElementById('kCities').textContent = fmtN(cities.length);
+  document.getElementById('kTop').textContent = cities.length ? cities[0][0] : '—';
+  document.getElementById('kTopSub').textContent = cities.length ? fmtN(cities[0][1]) + ' לקוחות · ' + Math.round(cities[0][1] / total * 100) + '%' : '\u00a0';
+  const avg = total / days;
+  document.getElementById('kAvg').textContent = avg >= 10 ? Math.round(avg) : avg.toFixed(1);
+  document.getElementById('kAvgSub').textContent = period === 'all' ? 'בימים עם רישומים' : 'ב־' + days + ' ימים';
+
+  // cities: top 10 + "אחר"
+  const byBranch = name => BRANCHES.map(b => rows.filter(r => r.cityN === name && r.branch === b).length);
+  let top = cities.slice(0, 10);
+  const rest = cities.slice(10).reduce((a, c) => a + c[1], 0);
+  if (rest) top = [...top, ['ערים אחרות', rest]];
+  const cmax = top.length ? Math.max(...top.map(t => t[1])) : 1;
+  hbars(document.getElementById('cityBars'), top, cmax, (name, n) => {
+    const t = { value: fmtN(n) + ' לקוחות', label: name + ' · ' + Math.round(n / total * 100) + '%' };
+    if (name !== 'ערים אחרות' && branch === 'all') t.rows = BRANCHES.map((b, i) => [b, byBranch(name)[i]]);
+    return t;
+  }, 'ערים אחרות');
+
+  // full table view
+  const tb = document.querySelector('#cityTable tbody'); tb.replaceChildren();
+  cities.forEach(([name, n]) => {
+    const tr = el('tr'); tr.appendChild(el('td', '', name));
+    byBranch(name).forEach(v => tr.appendChild(el('td', '', fmtN(v))));
+    tr.appendChild(el('td', 'n', fmtN(n))); tb.appendChild(tr);
+  });
+
+  // branches (always all three, ignores the branch filter so they can be compared)
+  const periodRows = slice('all');
+  const br = BRANCHES.map(b => [b, periodRows.filter(r => r.branch === b).length]).sort((a, b) => b[1] - a[1]);
+  const bmax = Math.max(1, ...br.map(x => x[1]));
+  const ptotal = periodRows.length || 1;
+  hbars(document.getElementById('branchBars'), br.filter(x => x[1] > 0), bmax, (name, n) => {
+    const tc = count(periodRows.filter(r => r.branch === name), r => r.cityN)[0];
+    return { value: fmtN(n) + ' לקוחות', label: name + ' · ' + Math.round(n / ptotal * 100) + '% מהסה״כ', rows: tc ? [['עיר מובילה', tc[0] + ' (' + tc[1] + ')']] : null };
+  });
+
+  // employees
+  const emps = count(rows, r => (r.employee && r.employee !== '—') ? r.employee : '').slice(0, 8);
+  const emax = emps.length ? emps[0][1] : 1;
+  hbars(document.getElementById('empBars'), emps, emax, (name, n) => {
+    const r0 = rows.find(r => r.employee === name);
+    return { value: fmtN(n) + ' רישומים', label: name + (r0 ? ' · ' + r0.branch : '') };
+  });
+
+  // days
+  const nDays = period === 'all' ? 30 : Math.max(parseInt(period), 7);
+  const dayList = [];
+  for (let i = nDays - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); dayList.push(d); }
+  const perDay = new Map(); rows.forEach(r => { const k = dayKey(r.date); perDay.set(k, (perDay.get(k) || 0) + 1); });
+  const dmax = Math.max(1, ...dayList.map(d => perDay.get(dayKey(d)) || 0));
+  const colsHost = document.getElementById('dayCols'); colsHost.replaceChildren();
+  dayList.forEach(d => {
+    const n = perDay.get(dayKey(d)) || 0;
+    const c = el('div', 'col' + (n ? '' : ' zero')); c.tabIndex = 0;
+    const bar = el('div', 'c'); bar.style.height = (n / dmax * 100) + '%';
+    c.appendChild(bar); colsHost.appendChild(c);
+    bindTip(c, () => ({ value: fmtN(n) + ' רישומים', label: new Intl.DateTimeFormat('he-IL', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'numeric' }).format(d) }));
+  });
+  document.getElementById('axisFrom').textContent = dateFmt.format(dayList[0]);
+  document.getElementById('axisTo').textContent = dateFmt.format(dayList[dayList.length - 1]);
+  document.getElementById('daysNote').textContent = period === 'all' ? '30 הימים האחרונים' : (nDays + ' הימים האחרונים');
+
+  // feed
+  const feed = document.getElementById('feed'); feed.replaceChildren();
+  const latest = [...rows].sort((a, b) => b.date - a.date).slice(0, 10);
+  if (!latest.length) feed.appendChild(el('div', 'empty', 'אין רישומים בטווח שנבחר'));
+  latest.forEach(r => {
+    const it = el('div', 'feed-item');
+    it.appendChild(el('span', 'dot'));
+    const mid = el('div'); mid.appendChild(el('div', 'city', r.cityN));
+    mid.appendChild(el('div', 'meta', r.branch + ' · ' + r.employee)); it.appendChild(mid);
+    const same = dayKey(r.date) === dayKey(new Date());
+    it.appendChild(el('div', 'time', (same ? 'היום ' : dateFmt.format(r.date) + ' ') + timeFmt.format(r.date)));
+    feed.appendChild(it);
+  });
+}
+
+function toggleCityTable() {
+  showTable = !showTable;
+  document.getElementById('cityBars').classList.toggle('hidden', showTable);
+  document.getElementById('cityTable').classList.toggle('hidden', !showTable);
+  document.getElementById('cityViewBtn').textContent = showTable ? 'הצג כגרף' : 'הצג כטבלה';
+}
+
+/* ---------- tooltip (values first, labels second; text only) ---------- */
+const tip = document.getElementById('tip');
+function showTip(t, x, y) {
+  tip.replaceChildren();
+  tip.appendChild(el('div', 'tv', t.value));
+  tip.appendChild(el('div', 'tl', t.label));
+  (t.rows || []).forEach(([k, v]) => { const r = el('div', 'tr'); r.appendChild(el('span', '', k)); r.appendChild(el('b', '', String(v))); tip.appendChild(r); });
+  tip.classList.add('show');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let left = x - w / 2; left = Math.max(8, Math.min(window.innerWidth - w - 8, left));
+  let top = y - h - 14; if (top < 84) top = y + 18;
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+}
+function hideTip() { tip.classList.remove('show'); }
+function bindTip(node, fn) {
+  node.addEventListener('pointermove', e => showTip(fn(), e.clientX, e.clientY));
+  node.addEventListener('pointerleave', hideTip);
+  node.addEventListener('focus', () => { const r = node.getBoundingClientRect(); showTip(fn(), r.left + r.width / 2, r.top); });
+  node.addEventListener('blur', hideTip);
+}
+window.addEventListener('scroll', hideTip, { passive: true });
+
+/* ---------- filters ---------- */
+function bindSeg(id, set) {
+  document.getElementById(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#' + id + ' button').forEach(x => x.classList.toggle('on', x === b));
+    set(b.dataset.v); render();
+  });
+}
+bindSeg('periodSeg', v => period = v);
+bindSeg('branchSeg', v => branch = v);
+
+/* ══════════════════════════════════════════
+   ISLAMIC GEOMETRIC BACKGROUND — Canvas
+   10-fold star pattern, tiled and blurred
+══════════════════════════════════════════ */
+function drawStarCell(ctx, cx, cy, T) {
+  const R = T * 0.46, r = T * 0.22, n = 10;
+  ctx.beginPath();
+  for (let i = 0; i < n * 2; i++) {
+    const a = (Math.PI / n) * i - Math.PI / 2;
+    const rad = i % 2 === 0 ? R : r;
+    const x = cx + rad * Math.cos(a), y = cy + rad * Math.sin(a);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r * 0.75, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R * 1.02, 0, Math.PI * 2); ctx.stroke();
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI * 2 / n) * i - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + R * Math.cos(a), cy + R * Math.sin(a));
+    ctx.lineTo(cx + T * 0.52 * Math.cos(a), cy + T * 0.52 * Math.sin(a));
+    ctx.stroke();
+  }
+  for (let i = 0; i < n; i++) {
+    const a1 = (Math.PI * 2 / n) * i - Math.PI / 2;
+    const a2 = (Math.PI * 2 / n) * (i + 0.5) - Math.PI / 2;
+    const a3 = (Math.PI * 2 / n) * (i + 1) - Math.PI / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + r * Math.cos(a1), cy + r * Math.sin(a1));
+    ctx.lineTo(cx + r * 1.55 * Math.cos(a2), cy + r * 1.55 * Math.sin(a2));
+    ctx.lineTo(cx + r * Math.cos(a3), cy + r * Math.sin(a3));
+    ctx.stroke();
+  }
+}
+
+function drawIslamicPattern(canvas, strokeAlpha) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height, T = 110;
+  ctx.fillStyle = '#0D1F36';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = 'rgba(255,255,255,' + strokeAlpha + ')';
+  ctx.lineWidth = 1.2;
+  const cols = Math.ceil(W / T) + 2, rows = Math.ceil(H / T) + 2;
+  for (let row = -1; row < rows; row++)
+    for (let col = -1; col < cols; col++)
+      drawStarCell(ctx, col * T + T / 2, row * T + T / 2, T);
+}
+
+function paint(canvasId, containerId, blurPx, alpha) {
+  const c = document.getElementById(containerId);
+  const cv = document.getElementById(canvasId);
+  const w = c.offsetWidth || window.innerWidth;
+  const h = c.offsetHeight || 300;
+  if (cv.width === w && cv.height === h) return; // nothing changed
+  cv.width = w; cv.height = h;
+  drawIslamicPattern(cv, alpha);
+  cv.style.filter = 'blur(' + blurPx + 'px)';
+}
+
+function initCanvases() {
+  paint('canvasLogo', 'logoBar', 3, 0.12);
+  paint('canvasBody', 'pageBody', 5, 0.10);
+}
+
+window.addEventListener('DOMContentLoaded', function () {
+  initCanvases();
+  new ResizeObserver(initCanvases).observe(document.getElementById('pageBody'));
+  window.addEventListener('resize', initCanvases);
+  if (location.search.includes('demo')) toggleDemo();
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, 60000);
+});
+</script>
+</body>
+</html>
